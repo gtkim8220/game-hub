@@ -1,0 +1,5 @@
+.git
+logs
+ports.json
+*.md
+.DS_Store

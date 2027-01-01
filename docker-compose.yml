@@ -1,0 +1,18 @@
+services:
+  game-hub:
+    build: .
+    image: gtkim8220/game-hub:latest
+    init: true
+    environment:
+      KEEP: ${KEEP:-0}
+    ports:
+      - "3333:3333"
+      - "3006-3030:3006-3030"   # 게임들이 쓰는 번호
+      - "8080-8086:8080-8086"
+      - "3400-3420:3400-3420"   # 번호가 없는 게임에 주는 번호
+    volumes:
+      - ${GAMES:-..}:/games
+      - data:/data
+    restart: unless-stopped
+volumes:
+  data:

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>게임 모음</title><meta name="theme-color" content="#e8ecf1"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#e8ecf1;--ink:#12161d;--soft:#55606f;--hot:#e8400c;--box:#1b212b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+main{max-width:1240px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 64px}
+header{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.04em}
+#count{color:var(--soft);font-size:17px}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 22px;list-style:none;padding:0}
+#list li:first-child{grid-column:1/-1}
+a{display:block;color:inherit;text-decoration:none;border-radius:14px;outline-offset:5px}
+a:focus-visible{outline:3px solid var(--hot)}
+.pic{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--box)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.pic img.icon{position:absolute;inset:0;margin:auto;width:auto;height:58%;border-radius:18%;object-fit:contain}
+.pic b{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff;font-size:28px;letter-spacing:-.03em}
+.new{position:absolute;left:12px;top:12px;background:var(--hot);color:#fff;font-size:14px;font-weight:700;padding:5px 10px;border-radius:7px}
+h2{font-size:21px;letter-spacing:-.03em;margin:13px 0 4px}
+p{color:var(--soft);font-size:15.5px;line-height:1.5}
+@media(hover:hover){a:hover img:not(.icon){transform:scale(1.04)}a:hover h2{color:var(--hot)}}
+a:active .pic{opacity:.8}
+@media(min-width:761px){#list li:first-child a{display:grid;grid-template-columns:1.75fr 1fr;gap:30px;align-items:center}#list li:first-child h2{font-size:38px;line-height:1.15;margin:0 0 12px}#list li:first-child p{font-size:18px}}
+@media(max-width:1000px){#list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){#list{grid-template-columns:1fr;gap:26px}main{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){.pic img{transition:none}}
+</style></head><body><main><header><h1>게임 모음</h1><span id="count"></span></header><ul id="list"></ul><p id="msg" role="status"></p></main>
+<script>
+const list=document.getElementById("list"),msg=document.getElementById("msg");let last="";
+const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
+async function load(){
+  let g;
+  try{const r=await fetch("/api/games",{cache:"no-store"});if(!r.ok)throw 0;g=await r.json();msg.textContent=g.length?"":"아직 게임이 없어요. 새로 만들면 여기에 나와요."}
+  catch{msg.textContent="게임 목록을 불러오지 못했어요. 컴퓨터가 켜져 있는지 확인해 주세요.";return}
+  const now=JSON.stringify(g);if(now===last)return;last=now;
+  document.getElementById("count").textContent=g.length+"개";
+  list.replaceChildren(...g.map(x=>{
+    const li=el("li"),a=el("a"),pic=el("div","pic"),txt=el("div");a.href="/play/"+encodeURIComponent(x.id);
+    if(x.image||x.icon){const i=el("img",x.image?"":"icon");i.alt="";i.src=x.image||x.icon;i.onerror=()=>i.replaceWith(el("b","",x.name));pic.append(i)}else pic.append(el("b","",x.name));
+    if(Date.now()-x.born<3*864e5)pic.append(el("span","new","새 게임"));
+    txt.append(el("h2","",x.name),el("p","",x.about));a.append(pic,txt);li.append(a);return li}));
+}
+load();setInterval(()=>{if(!document.hidden)load()},10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script></body></html>
